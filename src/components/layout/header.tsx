@@ -209,8 +209,8 @@ function AccountButton() {
             <button
               role="menuitem"
               type="button"
-              onClick={() => {
-                repo.logout();
+              onClick={async () => {
+                await repo.logout();
                 setMenu(false);
                 router.push("/");
               }}

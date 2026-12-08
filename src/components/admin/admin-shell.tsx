@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Building2, FileText, Gauge, LogOut, MessageSquareText, Settings, ShieldAlert, Stethoscope, Users } from "lucide-react";
+import { Building2, CalendarCheck2, FileText, Gauge, LogOut, MessageSquareText, Settings, ShieldAlert, Stethoscope, Users } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
-import { repo, useHydrated, useReviews, useSession } from "@/lib/repo";
+import { repo, useAppointments, useHydrated, useReviews, useSession } from "@/lib/repo";
 
 const nav = [
   { href: "/admin", label: "Genel bakış", icon: Gauge },
-  { href: "/admin/yorumlar", label: "Yorumlar", icon: MessageSquareText, badge: true },
+  { href: "/admin/randevular", label: "Randevular", icon: CalendarCheck2, badge: "appointments" as const },
+  { href: "/admin/yorumlar", label: "Yorumlar", icon: MessageSquareText, badge: "reviews" as const },
   { href: "/admin/hastaneler", label: "Hastaneler", icon: Building2 },
   { href: "/admin/doktorlar", label: "Doktorlar", icon: Stethoscope },
   { href: "/admin/yazilar", label: "Sağlık yazıları", icon: FileText },
@@ -22,6 +23,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const me = useSession();
   const pathname = usePathname();
   const pending = useReviews().filter((r) => r.status === "pending").length;
+  const pendingAppointments = useAppointments().filter((a) => a.status === "pending").length;
+  const badgeCount = (kind?: "reviews" | "appointments") =>
+    kind === "reviews" ? pending : kind === "appointments" ? pendingAppointments : 0;
 
   // Hydrate olmadan önce içerik gizli render edilir; veriler yalnızca tarayıcıda olduğu için ekranda hiçbir şey gösterilmez.
   if (!hydrated)
@@ -74,8 +78,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   >
                     <n.icon className="size-4" />
                     <span className="flex-1">{n.label}</span>
-                    {n.badge && pending > 0 && (
-                      <span className="tabular rounded-full bg-amber px-2 text-xs font-semibold text-ink">{pending}</span>
+                    {badgeCount(n.badge) > 0 && (
+                      <span className="tabular rounded-full bg-amber px-2 text-xs font-semibold text-ink">{badgeCount(n.badge)}</span>
                     )}
                   </Link>
                 </li>
@@ -85,7 +89,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="border-t border-line pt-4">
             <p className="px-2 text-sm font-medium">{me.name}</p>
             <p className="px-2 text-xs text-ink-soft">{me.email}</p>
-            <button type="button" onClick={() => repo.logout()} className="mt-3 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gum hover:bg-gum-soft">
+            <button type="button" onClick={() => void repo.logout()} className="mt-3 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gum hover:bg-gum-soft">
               <LogOut className="size-4" /> Çıkış yap
             </button>
           </div>
@@ -109,7 +113,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-sm whitespace-nowrap ${isActive(n.href) ? "bg-ink text-white" : "text-ink-soft"}`}
                   >
                     {n.label}
-                    {n.badge && pending > 0 && <span className="tabular rounded-full bg-amber px-1.5 text-xs text-ink">{pending}</span>}
+                    {badgeCount(n.badge) > 0 && <span className="tabular rounded-full bg-amber px-1.5 text-xs text-ink">{badgeCount(n.badge)}</span>}
                   </Link>
                 </li>
               ))}

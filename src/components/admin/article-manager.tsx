@@ -63,8 +63,12 @@ function ArticleTable({ onEdit }: { onEdit: (id: string) => void }) {
                 <td className="px-4 py-3">
                   <button
                     type="button"
-                    onClick={() => {
-                      repo.upsertArticle({ ...a, published: !a.published });
+                    onClick={async () => {
+                      const res = await repo.upsertArticle({ ...a, published: !a.published });
+                      if (!res.ok) {
+                        toast(res.error, "error");
+                        return;
+                      }
                       toast(a.published ? "Yazı taslağa alındı." : "Yazı yayımlandı.");
                     }}
                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${a.published ? "bg-fluoride/40 text-fluoride-deep" : "bg-amber-soft text-[#8a5a12]"}`}
@@ -80,8 +84,12 @@ function ArticleTable({ onEdit }: { onEdit: (id: string) => void }) {
                   </button>
                   <ConfirmDelete
                     label={a.title}
-                    onConfirm={() => {
-                      repo.deleteArticle(a.id);
+                    onConfirm={async () => {
+                      const res = await repo.deleteArticle(a.id);
+                      if (!res.ok) {
+                        toast(res.error, "error");
+                        return;
+                      }
                       toast("Yazı silindi.", "info");
                     }}
                   />
@@ -119,9 +127,9 @@ function ArticleForm({ initial, onDone }: { initial?: Article; onDone: () => voi
   const words = a.body.trim().split(/\s+/).length;
   const isNew = !initial;
 
-  const save = (published: boolean) => {
+  const save = async (published: boolean) => {
     const slug = a.slug || slugify(a.title);
-    repo.upsertArticle({
+    const res = await repo.upsertArticle({
       ...a,
       id: a.id || slug,
       slug,
@@ -134,6 +142,10 @@ function ArticleForm({ initial, onDone }: { initial?: Article; onDone: () => voi
         return { label, url: url ?? "" };
       }),
     });
+    if (!res.ok) {
+      toast(res.error, "error");
+      return;
+    }
     toast(published ? "Yazı yayımlandı." : "Taslak kaydedildi.");
     onDone();
   };

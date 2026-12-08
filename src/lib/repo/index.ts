@@ -9,7 +9,7 @@ import { useStore, type Store } from "./store";
 // koruyan bir implementasyon yazmak yeterlidir (bkz. docs/VERITABANI_SEMASI.md).
 
 export { useStore };
-export type { ActionResult, NewReviewInput } from "./store";
+export type { ActionResult, NewAppointmentInput, NewReviewInput } from "./store";
 
 type ActionKeys = {
   [K in keyof Store]: Store[K] extends (...args: never[]) => unknown ? K : never;
@@ -32,6 +32,7 @@ export const useDoctors = () => useStore((s) => s.doctors);
 export const useAllArticles = () => useStore((s) => s.articles);
 export const useReviews = () => useStore((s) => s.reviews);
 export const useUsers = () => useStore((s) => s.users);
+export const useAppointments = () => useStore((s) => s.appointments);
 export const useActivity = () => useStore((s) => s.activity);
 
 export function useArticles() {
@@ -84,5 +85,14 @@ export function useMyReviews() {
   return useMemo(
     () => (me ? reviews.filter((r) => r.userId === me.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : []),
     [me, reviews],
+  );
+}
+
+export function useMyAppointments() {
+  const me = useSession();
+  const appointments = useAppointments();
+  return useMemo(
+    () => (me ? appointments.filter((a) => a.userId === me.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : []),
+    [me, appointments],
   );
 }

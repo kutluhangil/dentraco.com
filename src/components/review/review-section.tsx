@@ -141,6 +141,7 @@ function ReviewForm({
   const [visit, setVisit] = useState("");
   const [error, setError] = useState("");
   const [touched, setTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const flags = useMemo(() => (body || title ? moderate(`${title}\n${body}`) : []), [title, body]);
   const blocking = hasBlockingFlags(flags);
@@ -200,11 +201,13 @@ function ReviewForm({
       <p className="mt-1 text-sm text-white/70">{targetName}</p>
       <form
         className="mt-5 space-y-4"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           setTouched(true);
-          if (!valid) return;
-          const res = repo.addReview({
+          if (!valid || busy) return;
+          setError("");
+          setBusy(true);
+          const res = await repo.addReview({
             targetType,
             targetId,
             rating,
@@ -213,6 +216,7 @@ function ReviewForm({
             treatment: (treatment || undefined) as TreatmentId | undefined,
             visitDate: visit || undefined,
           });
+          setBusy(false);
           if (!res.ok) {
             setError(res.error);
             return;
@@ -302,10 +306,10 @@ function ReviewForm({
 
         <button
           type="submit"
-          disabled={blocking}
+          disabled={blocking || busy}
           className="h-12 w-full rounded-full bg-curing text-[0.9375rem] font-medium text-white transition-colors hover:bg-[#4560ff] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Yorumu gönder
+          {busy ? "Gönderiliyor…" : "Yorumu gönder"}
         </button>
         <p className="text-xs leading-relaxed text-white/50">
           Gönderdiğiniz yorum onaylanana kadar yalnızca size ve yöneticilere görünür. Hakaret, reklam ve kişisel veri içeren yorumlar

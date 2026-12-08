@@ -181,7 +181,7 @@ export function RegisterForm() {
         </Link>
       </p>
       <p className="mt-6 text-xs leading-relaxed text-ink-faint">
-        Demo sürümde hesap bilgileri yalnızca bu tarayıcıda saklanır ve hiçbir sunucuya gönderilmez. Gerçek şifrenizi kullanmayın.
+        Demo sürümde hesaplar sunucu tarafında tuzlanmış scrypt özeti ve imzalı oturum çereziyle saklanır. Gerçek şifrenizi kullanmayın.
       </p>
     </div>
   );

@@ -104,8 +104,13 @@ export function ReviewModeration() {
               <button
                 type="button"
                 disabled={!selectedClean.length}
-                onClick={() => {
-                  selectedClean.forEach((id) => repo.moderateReview(id, "published"));
+                onClick={async () => {
+                  const results = await Promise.all(selectedClean.map((id) => repo.moderateReview(id, "published")));
+                  const failed = results.find((r) => !r.ok);
+                  if (failed && !failed.ok) {
+                    toast(failed.error, "error");
+                    return;
+                  }
                   toast(`${selectedClean.length} yorum onaylandı.`);
                   setSelected([]);
                 }}
@@ -118,8 +123,15 @@ export function ReviewModeration() {
             {status !== "rejected" && (
               <button
                 type="button"
-                onClick={() => {
-                  selected.forEach((id) => repo.moderateReview(id, "rejected", "Yorum ilkelerine uygun bulunmadı"));
+                onClick={async () => {
+                  const results = await Promise.all(
+                    selected.map((id) => repo.moderateReview(id, "rejected", "Yorum ilkelerine uygun bulunmadı")),
+                  );
+                  const failed = results.find((r) => !r.ok);
+                  if (failed && !failed.ok) {
+                    toast(failed.error, "error");
+                    return;
+                  }
                   toast(`${selected.length} yorum reddedildi.`, "info");
                   setSelected([]);
                 }}
@@ -213,8 +225,12 @@ function ReviewCard({
   const [body, setBody] = useState(r.body);
   const flagged = r.flags.length > 0;
 
-  const approve = () => {
-    repo.moderateReview(r.id, "published");
+  const approve = async () => {
+    const res = await repo.moderateReview(r.id, "published");
+    if (!res.ok) {
+      toast(res.error, "error");
+      return;
+    }
     toast("Yorum onaylandı ve yayımlandı.");
   };
 
@@ -241,9 +257,13 @@ function ReviewCard({
           {mode === "edit" ? (
             <form
               className="mt-3 space-y-2"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                repo.editReview(r.id, { title, body });
+                const res = await repo.editReview(r.id, { title, body });
+                if (!res.ok) {
+                  toast(res.error, "error");
+                  return;
+                }
                 toast("Yorum güncellendi; işaretler yeniden hesaplandı.");
                 setMode("view");
               }}
@@ -313,8 +333,12 @@ function ReviewCard({
                 <button
                   type="button"
                   className={btn.danger}
-                  onClick={() => {
-                    repo.moderateReview(r.id, "rejected", reason);
+                  onClick={async () => {
+                    const res = await repo.moderateReview(r.id, "rejected", reason);
+                    if (!res.ok) {
+                      toast(res.error, "error");
+                      return;
+                    }
                     toast("Yorum reddedildi.", "info");
                   }}
                 >
@@ -351,8 +375,12 @@ function ReviewCard({
               <button
                 type="button"
                 className={btn.danger}
-                onClick={() => {
-                  repo.deleteReview(r.id);
+                onClick={async () => {
+                  const res = await repo.deleteReview(r.id);
+                  if (!res.ok) {
+                    toast(res.error, "error");
+                    return;
+                  }
                   toast("Yorum silindi.", "info");
                 }}
               >
@@ -377,7 +405,14 @@ function ReviewCard({
                 </button>
               )}
               {r.status !== "pending" && (
-                <button type="button" className={btn.ghost} onClick={() => repo.moderateReview(r.id, "pending")}>
+                <button
+                  type="button"
+                  className={btn.ghost}
+                  onClick={async () => {
+                    const res = await repo.moderateReview(r.id, "pending");
+                    if (!res.ok) toast(res.error, "error");
+                  }}
+                >
                   Kuyruğa geri al
                 </button>
               )}

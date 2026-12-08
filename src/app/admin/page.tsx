@@ -6,11 +6,12 @@ import { AdminTitle } from "@/components/admin/admin-shell";
 import { RatingBreakdown, RatingInline } from "@/components/rating/shade-rating";
 import { doctorName, formatDate } from "@/lib/format";
 import { emptySummary, summarize } from "@/lib/rating";
-import { useActivity, useAllArticles, useDoctors, useHospitals, useReviews, useSession, useSummaries, useUsers } from "@/lib/repo";
+import { useActivity, useAllArticles, useAppointments, useDoctors, useHospitals, useReviews, useSession, useSummaries, useUsers } from "@/lib/repo";
 
 export default function AdminOverview() {
   const me = useSession();
   const reviews = useReviews();
+  const appointments = useAppointments();
   const doctors = useDoctors();
   const hospitals = useHospitals();
   const users = useUsers();
@@ -19,11 +20,13 @@ export default function AdminOverview() {
   const docSummaries = useSummaries("doctor");
 
   const pending = reviews.filter((r) => r.status === "pending");
+  const pendingApts = appointments.filter((a) => a.status === "pending");
   const flagged = pending.filter((r) => r.flags.length);
   const all = useMemo(() => summarize(reviews), [reviews]);
   const mostReviewed = [...doctors].sort((a, b) => (docSummaries.get(b.id)?.count ?? 0) - (docSummaries.get(a.id)?.count ?? 0)).slice(0, 5);
 
   const tiles = [
+    { label: "Bekleyen randevu", value: pendingApts.length, href: "/admin/randevular", accent: pendingApts.length > 0 },
     { label: "Onay bekleyen yorum", value: pending.length, href: "/admin/yorumlar", accent: pending.length > 0 },
     { label: "Yayındaki yorum", value: reviews.filter((r) => r.status === "published").length, href: "/admin/yorumlar?durum=published" },
     { label: "Hastane", value: hospitals.length, href: "/admin/hastaneler" },

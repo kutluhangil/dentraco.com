@@ -90,8 +90,12 @@ function HospitalTable({ onEdit }: { onEdit: (id: string) => void }) {
                   <ConfirmDelete
                     label={h.name}
                     warning="Hastane, hekimleri ve yorumları silinecek."
-                    onConfirm={() => {
-                      repo.deleteHospital(h.id);
+                    onConfirm={async () => {
+                      const res = await repo.deleteHospital(h.id);
+                      if (!res.ok) {
+                        toast(res.error, "error");
+                        return;
+                      }
                       toast(`${h.name} silindi.`, "info");
                     }}
                   />
@@ -142,11 +146,11 @@ function HospitalForm({ initial, onDone }: { initial?: Hospital; onDone: () => v
 
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         const id = h.id || slugify(h.name).split("-").slice(0, 2).join("-") + "-" + Date.now().toString(36).slice(-4);
         const slug = h.slug || slugify(h.name);
-        repo.upsertHospital({
+        const res = await repo.upsertHospital({
           ...h,
           id,
           slug,
@@ -155,6 +159,10 @@ function HospitalForm({ initial, onDone }: { initial?: Hospital; onDone: () => v
           image: h.image || `/images/hastaneler/${id}-dis.webp`,
           interiorImage: h.interiorImage || `/images/hastaneler/${id}-ic.webp`,
         });
+        if (!res.ok) {
+          toast(res.error, "error");
+          return;
+        }
         toast(isNew ? "Hastane eklendi." : "Değişiklikler kaydedildi.");
         onDone();
       }}

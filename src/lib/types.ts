@@ -179,10 +179,39 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  passwordHash: string;
+  passwordHash?: string;
   role: Role;
   createdAt: string;
   suspended: boolean;
+}
+
+export type PublicUser = Omit<User, "passwordHash">;
+
+export type AppointmentStatus = "pending" | "confirmed" | "cancelled";
+
+export interface Appointment {
+  id: string;
+  userId: string;
+  patientName: string;
+  patientEmail: string;
+  doctorId: string;
+  hospitalId: string;
+  date: string;
+  time: string;
+  complaint: string;
+  toothFdi?: number;
+  note?: string;
+  status: AppointmentStatus;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActivityItem {
+  id: string;
+  at: string;
+  actor: string;
+  text: string;
 }
 
 export interface ToothInfo {

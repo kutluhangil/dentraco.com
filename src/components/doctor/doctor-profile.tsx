@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, ChevronRight, GraduationCap, Languages, Phone, Printer } from "lucide-react";
+import { CalendarCheck2, CalendarDays, ChevronRight, GraduationCap, Languages, Phone, Printer } from "lucide-react";
 import { specialtyById, treatmentById } from "@/data/specialties";
+import { AppointmentRequestCard } from "@/components/doctor/appointment-request";
 import { DoctorCard } from "@/components/doctor/doctor-card";
 import { RatingInline } from "@/components/rating/shade-rating";
 import { ReviewSection } from "@/components/review/review-section";
@@ -106,9 +107,12 @@ function Profile({ doctor }: { doctor: Doctor }) {
           </div>
 
           <div className="no-print mt-6 flex flex-wrap gap-2">
+            <a href="#randevu-talebi" className="inline-flex h-11 items-center gap-2 rounded-full bg-curing px-5 text-sm font-medium text-white hover:bg-curing-deep">
+              <CalendarCheck2 className="size-4" /> Online randevu
+            </a>
             {hospital && (
-              <a href={telHref(hospital.phone)} className="inline-flex h-11 items-center gap-2 rounded-full bg-curing px-5 text-sm font-medium text-white hover:bg-curing-deep">
-                <Phone className="size-4" /> Randevu için ara
+              <a href={telHref(hospital.phone)} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-enamel px-5 text-sm font-medium hover:border-ink">
+                <Phone className="size-4" /> Klinik ara
               </a>
             )}
             <button
@@ -119,7 +123,7 @@ function Profile({ doctor }: { doctor: Doctor }) {
               <Printer className="size-4" /> Özgeçmişi yazdır
             </button>
           </div>
-          <p className="no-print mt-3 text-xs text-ink-faint">Dentraco randevu almaz; telefon numarası kurgusaldır.</p>
+          <p className="no-print mt-3 text-xs text-ink-faint">Online randevu talepleri sunucuda saklanır; telefon numarası kurgusaldır.</p>
         </aside>
 
         <div className="min-w-0">
@@ -225,6 +229,10 @@ function Profile({ doctor }: { doctor: Doctor }) {
             </ul>
           </CvSection>
         </div>
+      </div>
+
+      <div className="no-print mt-12">
+        <AppointmentRequestCard doctor={doctor} />
       </div>
 
       <div className="no-print mt-20">

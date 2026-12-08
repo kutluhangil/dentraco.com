@@ -99,8 +99,12 @@ function DoctorTable({ onEdit }: { onEdit: (id: string) => void }) {
                   <ConfirmDelete
                     label={doctorName(d)}
                     warning="Profil ve yorumları silinecek."
-                    onConfirm={() => {
-                      repo.deleteDoctor(d.id);
+                    onConfirm={async () => {
+                      const res = await repo.deleteDoctor(d.id);
+                      if (!res.ok) {
+                        toast(res.error, "error");
+                        return;
+                      }
                       toast(`${doctorName(d)} silindi.`, "info");
                     }}
                   />
@@ -153,10 +157,10 @@ function DoctorForm({ initial, onDone }: { initial?: Doctor; onDone: () => void 
 
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         const slug = d.slug || slugify(`${d.firstName} ${d.lastName}`);
-        repo.upsertDoctor({
+        const res = await repo.upsertDoctor({
           ...d,
           id: d.id || slug,
           slug,
@@ -166,6 +170,10 @@ function DoctorForm({ initial, onDone }: { initial?: Doctor; onDone: () => void 
           languages: languages.split(",").map((l) => l.trim()).filter(Boolean),
           image: d.image || `/images/doktorlar/${slug}.webp`,
         });
+        if (!res.ok) {
+          toast(res.error, "error");
+          return;
+        }
         toast(isNew ? "Hekim profili eklendi." : "Değişiklikler kaydedildi.");
         onDone();
       }}

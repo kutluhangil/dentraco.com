@@ -54,8 +54,12 @@ export default function AdminUsersPage() {
                     <button
                       type="button"
                       disabled={self}
-                      onClick={() => {
-                        repo.setUserRole(u.id, u.role === "admin" ? "user" : "admin");
+                      onClick={async () => {
+                        const res = await repo.setUserRole(u.id, u.role === "admin" ? "user" : "admin");
+                        if (!res.ok) {
+                          toast(res.error, "error");
+                          return;
+                        }
                         toast(u.role === "admin" ? "Yönetici yetkisi kaldırıldı." : "Yönetici yetkisi verildi.");
                       }}
                       className="rounded-full px-3 py-1.5 text-sm text-curing-deep hover:bg-curing-soft disabled:opacity-30"
@@ -65,8 +69,12 @@ export default function AdminUsersPage() {
                     <button
                       type="button"
                       disabled={self}
-                      onClick={() => {
-                        repo.setUserSuspended(u.id, !u.suspended);
+                      onClick={async () => {
+                        const res = await repo.setUserSuspended(u.id, !u.suspended);
+                        if (!res.ok) {
+                          toast(res.error, "error");
+                          return;
+                        }
                         toast(u.suspended ? "Hesap yeniden etkin." : "Hesap askıya alındı.", "info");
                       }}
                       className="rounded-full px-3 py-1.5 text-sm text-gum hover:bg-gum-soft disabled:opacity-30"
